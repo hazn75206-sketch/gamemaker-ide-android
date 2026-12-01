@@ -1,0 +1,189 @@
+Name,English,Translation,Restrictions,Comment
+_Language,Indonesian,Indonesian,,Language name - in English
+_LanguageNative,Indonesian,Bahasa Indonesia,,Language name in the native language
+_LanguageCode,id,id,,standard windows os language code this pack represents (can be primary code only ie. en or primary-secondary ie. en-GB)
+_GameMaker2016,GameMaker,GameMaker,,IDE title
+Splash_Done,Done.,Selesai.,,Finished loading
+Splash_Loading,Loading....,Memuat....,,Generic loading text
+Splash_WaitingNetwork,Checking Network...,Memeriksa Jaringan...,,Network step
+Splash_LoadingLanguages,Loading Languages...,Memuat Bahasa...,,Loading the languages prefix
+Splash_LoadingPlugins,Loading Plugins...,Memuat Plugin...,,Loading the plugins
+Splash_LoadingPrefs,Loading Preferences...,Memuat Preferensi...,,Loading the preferences
+Splash_UserLogin,User Processing,Pemrosesan Pengguna,,User Processing has been started
+Notifications_Hub,Notification Hub,Pusat Pemberitahuan,,Notification Hub string
+IDEMenu_File,File,Mengajukan,,The File menu item name
+IDEMenu_Edit,Edit,Sunting,,The Edit menu item name
+IDEMenu_Build,Build,Membangun,,"File menu ""Build"""
+IDEMenu_Views,${IDEMenuViews},${IDEMenuViews},,Main menu entry for views
+$win_IDEMenuViews,Windows,windows,,Windows version of the views menu entry
+$mac_IDEMenuViews,Window,Jendela,,Mac version of the views menu entry
+$linux_IDEMenuViews,Windows,windows,,Linux version of the views menu entry
+IDEMenu_Tools,Tools,Peralatan,,Main menu entry for tools
+IDEMenu_Layouts,Layouts,Tata Letak,,Layouts
+IDEMenu_Marketplace,Marketplace,Pasar,,Main menu entry for marketplace
+IDEMenu_Help,Help,Membantu,,Main menu entry for HELP
+$win_IDEMenuHelpAbout,About,Tentang,,Windows version of the About main menu entry
+$mac_IDEMenuHelpAbout,About GameMaker,Tentang Pembuat Game,,Mac version of the About main menu entry
+$linux_IDEMenuHelpAbout,About,Tentang,,Linux version of the About main menu entry
+IDEMenu_Help_About,${IDEMenuHelpAbout},${IDEMenuHelpAbout},,Help menu item for actual About
+File_Menu_Preferences,Preferences,Preferensi,,The Preferences menu item
+HideGameMaker_Menu_Title,Hide GameMaker,Sembunyikan Pembuat Game,,Hide GameMaker menu entry for Mac
+HideOthers_Menu_Title,Hide Others,Sembunyikan Lainnya,,Hide others menu entry for Mac
+ShowAll_Menu_Title,Show All,Tampilkan Semua,,Show all windows menu entry for Mac
+File_Menu_Exit,${FileMenuExit},${FileMenuExit},,The Exit program menu item
+$win_FileMenuExit,Exit,KELUAR,,Windows version of the Exit main menu entry
+$mac_FileMenuExit,Quit,Berhenti,,Mac version of the Exit main menu entry
+$linux_FileMenuExit,Exit,KELUAR,,Linux version of the Exit main menu entry
+File_Menu_NewProject,New Project,Proyek Baru,,The New Project menu item
+File_Menu_OpenProject,Open Project,Buka Proyek,,The Open Project menu item
+File_Menu_ImportProject,Import Project,Proyek Impor,,The Import project menu item
+File_Menu_RecentProjects,Recent Projects,Proyek Terbaru,,The Recent Projects menu item
+File_Menu_Save,Save Project,Simpan Proyek,,The Save menu item
+File_Menu_SaveAs,Save Project As,Simpan Proyek Sebagai,,The Save As menu item
+File_Menu_ExportProject,Export Project,Ekspor Proyek,,The Export Project menu item
+File_Menu_NewIDE,New IDE,IDE baru,,Start a new instance of the IDE from the file menu
+Edit_Menu_Undo,Undo,Membuka,,Undo menu entry
+Edit_Menu_Redo,Redo,Mengulangi,,Redo menu entry
+Edit_Menu_Search,Search & Replace,Cari & Ganti,,"Edit menu ""Search & Replace"""
+Window_Minimize,Minimize,Memperkecil,,Minimize window context menu entry
+BringAllToFront_Menu_Title,Bring All To Front,Bawa Semua Ke Depan,,Bring all windows to front menu entry for Mac
+Views_Menu_AssetBrowser,Asset Browser,Peramban Aset,,Views menu entry for resources
+Views_Menu_Output,Output,Keluaran,,Views menu entry for the output panel
+Views_Menu_SearchResults,Search Results,Hasil Pencarian,,Views menu entry for the search results panel
+Views_Menu_SourceControl,Source Control Output,Keluaran Kontrol Sumber,,Views menu entry for the source control output window
+Views_Menu_Breakpoints,Breakpoints,Titik henti sementara,,Views menu entry for the breakpoints window
+Views_Menu_CompileErrors,Compile Errors,Kesalahan Kompilasi,,Views menu entry for the compile errors window
+Views_Menu_SyntaxErrors,Syntax Errors,Kesalahan Sintaks,,Open Syntax Errors Window
+Views_Menu_Inspector,Inspector,Inspektur,,Views menu entry for inspector
+Views_Menu_Recent_Windows,Recent Windows,Windows terbaru,,Recent activated windows menu option
+Views_Menu_Macros,IDE Environment Variables,Variabel Lingkungan IDE,,View Macros window
+Prefabs_OpenPrefabLibrary,Prefab Library,Perpustakaan Prefabrikasi,,Prefab Library
+IDEMenu_Texturepage,Texture Groups,Grup Tekstur,,Texture group manager
+IDEMenu_Audiogroups,Audio Groups,Grup Audio,,Audio group manager
+IDEMenu_SoundMixer,Sound Mixer,Pengaduk Suara,,Open Sound Mixer
+Views_Menu_ImageGenerator,Generate Project Images,Hasilkan Gambar Proyek,,the ide menu entry for opening the project image generator window
+Package_CreateLocalPackage,Create Local Package,Buat Paket Lokal,,create local package menu entry
+Package_ImportLocalPackage,Import Local Package,Impor Paket Lokal,,import local package menu entry
+Marketplace_Go,Open Marketplace,Buka Pasar,,Open Marketplace
+IDEMenu_SaveLayout,Save Layout,Simpan Tata Letak,,Main menu entry for save layouts
+IDEMenu_LoadLayout,Load Layout,Memuat Tata Letak,,Main menu entry for load layouts
+IDEMenu_ResetLayout,Reset Layout,Atur Ulang Tata Letak,,Main menu entry for resetting the layout
+IDEMenu_ShowAllWindows,Show All Windows,Tampilkan Semua Jendela,,Show all windows - the name for the menu bar
+IDEMenu_CloseAllWindows,Close All Windows,Tutup Semua Windows,,Close all windows - the name for the menu bar
+IDEMenu_Help_Help,Open Manual,Buka Panduan,,Help menu item for actual help
+IDEMenu_Help_KnowledgeBase,Knowledge Base,Basis Pengetahuan,,Help menu item for knowledge base
+IDEMenu_Help_ReportBug,Contact Us,Hubungi kami,,Help menu item for report a bug page
+IDEMenu_Help_CreateBugPackage,Upload a Bug/Ticket Sample,Unggah Contoh Bug/Tiket,,Menu Item for creating a bug package
+IDEMenu_Help_CreateBugReport,Report a GameMaker Bug,Laporkan Bug GameMaker,,menu item for creating and sending a bug report
+IDEMenu_Help_LogFile,${ShowLogFileInExplorer},${ShowLogFileInExplorer},,Help menu item for taking the user to the log file location
+$win_ShowLogFileInExplorer,Open Log In Explorer,Buka Penjelajah Masuk,,Windows version of Show Log In Explorer
+$mac_ShowLogFileInExplorer,Reveal Log In Finder,Buka Pencari Masuk,,Mac version of Show Log In Explorer
+$linux_ShowLogFileInExplorer,Reveal Log In File Manager,Buka Manajer File Masuk,,Linux version of Show Log In Explorer
+IDEMenu_Help_YYG,GameMaker.io,GameMaker.io,,Help menu item for main yoyogames website
+IDEMenu_Help_GMC,GameMaker Community,Komunitas Pembuat Game,,Help menu item for gmc forums
+IDEMenu_Help_ReleaseNotes,Release Notes,Catatan Rilis,,Help menu item for release notes
+IDEMenu_Help_SDKS,Required SDKs,SDK yang diperlukan,,Help menu item for the required sdks page
+$win_OpenProjectInExplorer,Open Project In Explorer,Buka Proyek Di Explorer,,Windows version of Open Project In Explorer
+$mac_OpenProjectInExplorer,Show Project In Finder,Tampilkan Proyek Di Finder,,Mac version of Open Project In Explorer
+$linux_OpenProjectInExplorer,Show Project In File Manager,Tampilkan Proyek Di Manajer File,,Linux version of Open Project In Explorer
+IDEMenu_Help_OpenInExplorer,${OpenProjectInExplorer},${OpenProjectInExplorer},,Help menu item for opening the explorer window at the current project's location
+Update_System_fonts,Refresh System Fonts,Segarkan Font Sistem,,Refresh system fonts ide menu entry
+IDEMenu_Help_Licenses,Licences,Lisensi,,Help menu item for licences
+IDEMenu_Check_For_Updates,Check for Updates,Periksa Pembaruan,,Help menu item for check for updates
+IDETooltip_LaptopMode_On,On,Pada,,On text
+IDETooltip_LaptopMode_Off,Off,Mati,,Off text
+IDETooltip_LaptopMode_Description,"In Laptop Mode you can pan, scroll and zoom by moving the mouse over an area\nwhile holding ${LaptopLZoomKey} to zoom and Left Alt to pan and scroll.\nUse ${LaptopRHSKeys} for non-mouse interactions while Laptop Mode is enabled.","Dalam Mode Laptop, Anda dapat menggeser, menggulir, dan memperbesar dengan menggerakkan mouse ke suatu area\nsambil menahan ${LaptopLZoomKey} untuk memperbesar dan Alt Kiri untuk menggeser dan menggulir.\nGunakan ${LaptopRHSKeys} untuk interaksi non-mouse saat Mode Laptop diaktifkan.",,IDE toolbar laptop mode description
+IDETooltip_LaptopMode_Title,Laptop Mode ({0}),Modus Laptop ({0}),,IDE toolbar laptop mode title
+StartPage_Title,Start Page,Halaman Awal,,Start page title
+IDE_FatalErrorTitle,Fatal Error,Kesalahan Fatal,,Title for the fatal error warning dialog
+IDE_FatalErrorWarning,GameMaker has become unstable.\nPlease save changes and exit.,GameMaker menjadi tidak stabil.\nSilakan simpan perubahan dan keluar.,,Warn the user they should try saving changes and exit
+IDE_Warning,Warning,Peringatan,,Warning for IDE
+IDE_FolderPermsWarning,GameMaker is unable to access vital system folders.\nPlease check your paths in preferences and verify your folder permissions or contact your system administrator.\n\n{0},GameMaker tidak dapat mengakses folder sistem yang penting.\nSilakan periksa jalur Anda di preferensi dan verifikasi izin folder Anda atau hubungi administrator sistem Anda.\n\n{0},,File permissions failure on startup
+Button_OK,OK,Oke,,ok button
+Button_Yes,Yes,Ya,,Yes
+Button_No,No,TIDAK,,No
+Dialog_CopyToClipboard,Copy to clipboard,Salin ke papan klip,,Copy the dialog message to the clipboard
+IDE_VersionInfo,{1} IDE v{0},{1} IDE v{0},,the ide version information string
+IDE_SteamVersionInfo,{1} IDE v{0} Steam,{1} IDE v{0} Uap,,the ide version information string when running from steam
+UpdateDialogDownloadNow,Download now,Unduh sekarang,,Update new version dialog - download now button
+UpdateDialogRemindMe,Remind me later,Ingatkan saya nanti,,Update new version dialog - remind me later button
+UpdateDialogLabel,New version is available! \nYou are on v{0}\nNew version is {1},Versi baru tersedia! \nAnda sedang menggunakan v{0}\nVersi baru adalah {1},,Update new version dialog - tell user which version they are on and which version update will take them to
+UpdateDialogReleaseNotes,View Release notes,Lihat Catatan rilis,,Update new version dialog - view release notes button
+UpdateDialogTitle,IDE Update,Pembaruan IDE,,IDE Update dialog title
+UpdateDialogRestartNow,Restart Now,Mulai Ulang Sekarang,,Restart Now
+UpdateDialogUpdateOnClose,Update On Close IDE,Perbarui Pada Tutup IDE,,Update On Close
+UpdateDialog_ViewReleaseNotes,Release Notes,Catatan Rilis,,view release notes
+UpdateDialog_IgnoreUpdate,Skip Update,Lewati Pembaruan,,Skip update
+install_IDE_update,Restart requested to install IDE update.,Mulai ulang diminta untuk menginstal pembaruan IDE.,,Restart IDE to install update
+RSS_Download_Exception,Could not reach the RSS feed: {0},Tidak dapat menjangkau umpan RSS: {0},,A message which is shown when the RSS feed is not accessible
+Splash_CheckingRSS,Checking RSS...,Memeriksa RSS...,,Checking RSS...
+Dialog_Confirm,Confirm,Mengonfirmasi,,"Dialog ""confirm"" heading"
+Dialog_DontShowAgain,Don't show this message again,Jangan tampilkan pesan ini lagi,,Message next to checkbox to allow the user to choose not to see this popup in future
+runtime_modules_window,Runtime Modules,Modul Waktu Proses,,A title for a window with runtime modules
+Runtime_Installing_Version,Installing runtime {0},Waktu proses penginstalan {0},,user facing splash screen message for installing runtime
+runtime_select_modules,Select Modules:,Pilih Modul:,,A label proposing to select modules
+runtime_modules_required_only,Required only,Hanya diperlukan,,A button name
+ImageEditor_SelectAll,Select All,Pilih Semua,,Image editor select all menu option
+runtime_modules_remember_selection,Remember Selection,Ingat Seleksi,,Remember selection checkbox label
+Button_Cancel,Cancel,Membatalkan,,cancel button
+TargetSelection_Platform_Test,Test,Tes,,the teset platform title in the platform selection list
+TargetSelection_Platform_android,Android,Android,DO NOT TRANSLATE,the android platform title in the platform selection list
+TargetSelection_Platform_HTML5,HTML5,HTML5,DO NOT TRANSLATE,the html5 platform title in the platform selection list
+TargetSelection_Platform_Linux,Ubuntu,Ubuntu,DO NOT TRANSLATE,the linux platform title in the platform selection list
+TargetSelection_Platform_operagx,GX.games,GX.games,DO NOT TRANSLATE,the opera gx platform title in the platform selection list
+TargetSelection_Platform_reddit,Reddit,reddit,DO NOT TRANSLATE,the reddit/devvit platform title in the platform selection list
+TargetSelection_Platform_ps4,PlayStation 4,PlayStation 4,,the ps4 platform title in the platform selection list
+TargetSelection_Platform_ps5,PlayStation 5,PlayStation 5,,the ps5 platform title in the platform selection list
+TargetSelection_Platform_switch,Switch,Switch,DO NOT TRANSLATE,Switch
+TargetSelection_Platform_switch2,Switch 2,Beralih 2,DO NOT TRANSLATE,Switch 2
+TargetSelection_Platform_Windows,Windows,windows,DO NOT TRANSLATE,the windows platform title in the platform selection list
+TargetSelection_Platform_xboxseriesxs,Xbox One & Series X/S,Xbox One & Seri X/S,DO NOT TRANSLATE,the Xbox One & Series X/S platform title in the platform selection list
+TargetSelection_Platform_Mac,macOS,macOS,DO NOT TRANSLATE,the mac platform title in the platform selection list
+TargetSelection_Platform_ios,iOS,iOS,DO NOT TRANSLATE,the apple iOS platform title in the platform selection list
+TargetSelection_Platform_tvos,tvOS,tvOS,DO NOT TRANSLATE,the apple tvOS platform title in the platform selection list
+LanguageLoad_StartupError,Could not load language {0}. Check your ui.log for details,Tidak dapat memuat bahasa {0}. Periksa ui.log Anda untuk detailnya,,Language load on startup error
+ProgressBar_Install,Installing...,Memasang...,,the progress bar caption while installing
+DialogEditor_Error,Error,Kesalahan,,dialog editor error box title
+UserLogin_Exception,Exception - {0},Pengecualian - {0},,exception error
+UserLogin_ServerError,Error ({0}) - {1},Kesalahan ({0}) - {1},,server response error
+UserLogin_Retry,Retry,Mencoba kembali,,User Login - Error Retry
+PluginWarning_AssemblyNotFoundError,"Assembly not found for GMPluginAssembly {0}, path {1}","Majelis tidak ditemukan untuk GMPluginAssembly {0}, jalur {1}",,AssemblyNotFoundError
+PluginWarning_ReferencedAssemblyNotFoundError,Referenced assembly {1} not found for GMPluginAssembly {0},Majelis yang direferensikan {1} tidak ditemukan untuk GMPluginAssembly {0},,ReferencedAssemblyNotFoundError
+PluginWarning_AssemblyNotSignedError,"Assembly not signed for GMPluginAssembly {0}, path {1}","Majelis tidak ditandatangani untuk GMPluginAssembly {0}, jalur {1}",,AssemblyNotSignedError
+PluginWarning_BadAssemblyError,Assembly {0} has an unspecified bad format,Majelis {0} memiliki format buruk yang tidak ditentukan,,BadAssemblyError
+PluginWarning_BadPortableExecutableFormatError,Assembly {0} has a bad portable executable format,Majelis {0} memiliki format portabel yang dapat dieksekusi yang buruk,,BadPortableExecutableError
+PluginWarning_BadCLRHeaderFormatError,Assembly {0} has a bad CLR header format,Majelis {0} memiliki format header CLR yang buruk,,BadCLRHeaderFormatError
+PluginWarning_FoundPluginError,{0} IPlugins with a matching name were found in {1} - there can only be one,{0} IPlugin dengan nama yang cocok ditemukan di {1} - hanya boleh ada satu,,FoundPluginError
+PluginWarning_InvalidLanguageFileWarning,Language pack {0} has an invalid format,Paket bahasa {0} memiliki format yang tidak valid,,InvalidLanguageFileWarning
+PluginWarning_LanguageFileNotFoundWarning,Language pack {0} could not be found,Paket bahasa {0} tidak dapat ditemukan,,LanguageFileNotFoundWarning
+PluginWarning_NoIPluginFoundError,No IPlugin found in plugin {0},Tidak ditemukan IPlugin di plugin {0},,NoIPluginFoundError
+PluginWarning_NullAssemblyLoadContextError,Assembly load context was null for GMPluginAssembly {0},Konteks pemuatan perakitan adalah null untuk GMPluginAssembly {0},,NullAssemblyLoadContextError
+PluginWarning_PluginMetadataLoadError,Error loading plugin metadata file {0},Terjadi kesalahan saat memuat berkas metadata plugin {0},,PluginMetadataLoadError
+PluginWarning_SymbolsFailedToLoadWarning,Symbols failed to load for assembly {0},Simbol gagal dimuat untuk perakitan {0},,SymbolsFailedToLoadWarning
+PluginWarning_UnknownPluginTypeError,Unknown plugin type for GMPlugin {0},Jenis plugin tidak diketahui untuk GMPlugin {0},,UnknownPluginTypeError
+PluginWarning_InvalidPluginDataError,GMPlugin {0} plugin data was invalid,Data plugin GMPlugin {0} tidak valid,,InvalidPluginDataError
+UserLogin_RetrySSO,Retry Opera Login,Coba lagi Masuk Opera,,User Login - Error Retry SSO login
+UserLogin_NoRuntime,Unable to access the Runtime Feed and no local Runtime installed. Please check your internet connection and start GameMaker again.,Tidak dapat mengakses Runtime Feed dan tidak ada Runtime lokal yang diinstal. Silakan periksa koneksi internet Anda dan mulai GameMaker lagi.,,user login no runtime message
+UserLogin_InstallRuntimeTitle,Install Runtime {0},Instal Waktu Proses {0},,install runtime title
+UserLogin_RuntimeSpaceWarningMessage,Destination drive {0} has only {1} GB free space available.\nAt least 2 GB of free space is recommended - please ensure there is enough free space available before proceeding.,Drive tujuan {0} hanya memiliki ruang kosong sebesar {1} GB.\nDisarankan setidaknya ruang kosong sebesar 2 GB - pastikan tersedia cukup ruang kosong sebelum melanjutkan.,,runtime free space warning message
+UserLogin_Continue,Continue,Melanjutkan,,continue label
+UserLogin_MaxDevice,Maximum sign ins exceeded \nYou can manage your account sessions at {0},Proses masuk maksimum terlampaui \nAnda dapat mengelola sesi akun Anda di {0},,User Login Error response 29
+User_OK,OK,Oke,,User Login - two step authentication ok button
+runtime_selection,Runtime Selection,Seleksi Waktu Proses,,Runtime Selection Window title
+runtime_onstartup_change,Do you want to change your current runtime to the latest installed version: {0}?,Apakah Anda ingin mengubah waktu proses saat ini ke versi terinstal terbaru: {0}?,,Change current runtime to the version matching the IDE
+UserLogin_OfflineError,Unable to take user offline,Tidak dapat membuat pengguna offline,,offline error
+opera_env_sso_confirm,"You are using a custom environment for Opera GX settings. If you use Opera Single Sign-on, these settings will be overriden. Do you wish to proceed anyway?","Anda menggunakan lingkungan khusus untuk pengaturan Opera GX. Jika Anda menggunakan Opera Single Sign-on, pengaturan ini akan ditimpa. Apakah Anda tetap ingin melanjutkan?",,Warning shown when a user tries to log-in via Opera SSO with a custom environment
+CodeSnippets_ConversionWarning,An old code snippets format was detected. Would you like to convert these to the new format?,Format cuplikan kode lama terdeteksi. Apakah Anda ingin mengonversinya ke format baru?,,Code snippets conversion warning
+IDETooltip_Notifications,Notifications,Pemberitahuan,,IDE toolbar notifications tooltip
+runtime_dns_ResolvingFailed,DNS resolving has failed,Penyelesaian DNS gagal,,A title of the warning which is shown when after the IDE failed to resolve an address against an alternative DNS
+runtime_dns_ResolvingFailedMessage,Could not resolve {0} with an alternative DNS. A system DNS has been used,Tidak dapat mengatasi {0} dengan DNS alternatif. DNS sistem telah digunakan,,Could not use an alternative DNS
+ThemeError_MissingComma,"Error in theme at '{0}', check all entries are separated with commas","Kesalahan pada tema di '{0}', periksa semua entri dipisahkan dengan koma",,error in skin theme message
+RuntimeDownload_FailedTitle,Runtime install incomplete,Penginstalan runtime tidak lengkap,,Runtime download failed title
+RuntimeDownload_Failed,The selected runtime could not fully install,Runtime yang dipilih tidak dapat diinstal sepenuhnya,,Runtime download failed message
+ConvertedRemapsSavePrompt,Your remaps file has been converted to a new format. Would you like to save it? This format is not compatible with older versions of GameMaker.,File remaps Anda telah dikonversi ke format baru. Apakah Anda ingin menyimpannya? Format ini tidak kompatibel dengan GameMaker versi lama.,,Conversion remap prompt
+StyleError_LoadError,Error in style file {0}\n Reason: {1},Kesalahan dalam file gaya {0}\n Alasan: {1},,error when loading style
+SplashScreen_PluginLoadFailedTitle,Error loading plugins,Terjadi kesalahan saat memuat plugin,,
+SplashScreen_PluginVerySafeLoadFailed,Failed to load the minimum set of plugins required to open the bug reporter. See your ui.log for more details. If issues persist try re-installing GameMaker,"Gagal memuat kumpulan plugin minimum yang diperlukan untuk membuka pelapor bug. Lihat ui.log Anda untuk lebih jelasnya. Jika masalah terus berlanjut, coba instal ulang GameMaker",,
+SplashScreen_PluginSafeLoadFailed,Failed to load the set of plugins included with the IDE. See your ui.log for more details. The IDE will now try relaunching to open the bug reporter,Gagal memuat kumpulan plugin yang disertakan dengan IDE. Lihat ui.log Anda untuk lebih jelasnya. IDE sekarang akan mencoba meluncurkan kembali untuk membuka pelapor bug,,
+SplashScreen_PluginLoadFailedRestart,Failed to load your specified plugin set. See your ui.log for more details. The IDE will now try relaunching to open a safe list of plugins,Gagal memuat kumpulan plugin yang Anda tentukan. Lihat ui.log Anda untuk lebih jelasnya. IDE sekarang akan mencoba meluncurkan kembali untuk membuka daftar plugin yang aman,,
+SplashScreen_PluginLoadFailedFallback,Failed to load your specified plugin set. See your ui.log for more details. The IDE has loaded a safe set of plugins,Gagal memuat kumpulan plugin yang Anda tentukan. Lihat ui.log Anda untuk lebih jelasnya. IDE telah memuat sekumpulan plugin yang aman,,

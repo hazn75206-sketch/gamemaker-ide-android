@@ -22,6 +22,8 @@ static partial class IdePatches
         TryPatch(ideDir, "CoreResources.dll", "local-android-options-load-v1", PatchLocalAndroidOptionLoading);
         // PlatformPatches.cs: "Show in Explorer"/abrir arquivo e ffmpeg do editor de som.
         TryPatch(ideDir, "OSCore.dll", "file-explorer-v1", PatchFileExplorer);
+        // Utils.dll: crash nativo (SIGSEGV) na checagem de rede quando o DNS falha.
+        TryPatch(ideDir, "Utils.dll", "happy-eyeballs-empty-ips-v1", PatchHappyEyeballsDns);
         TryPatch(ideDir, "Audio.dll", "ffmpeg-path-v1", PatchAudioFfmpeg);
         TryPatch(ideDir, "CodeDiagnostics.dll", "feather-dock-v1", PatchFeatherDock);
         TryPatch(ideDir, "SettingsEditor.dll", "gameoptions-floating-v2", PatchGameOptionsFloating);
@@ -30,6 +32,45 @@ static partial class IdePatches
 
     // Implementacao opcional em outro arquivo (ex.: BuildPatches.cs).
     static partial void ApplyBuildPatches(string ideDir);
+
+    // Utils.dll: YoYoStudio.Core.Utils.HttpUtil+HappyEyeballsHttp.GetIpsForHost (state
+    // machine <GetIpsForHost>d__5). Quando o DNS falha (aparelho offline, sem rede ou
+    // hostname nao resolvivel), o catch grava "Error in GetIpsForHost. (Error: ...)" e
+    // devolve null. O chamador OnConnect faz "ldlen" nesse array sem checar null, o que
+    // estoura SIGSEGV no .NET TP Worker (log gmhost-crash, fault addr 0x18) em vez de
+    // NullReferenceException. Trocamos o null por um IPAddress[] vazio: OnConnect cai no
+    // throw normal "Host X resolved to no IPs!" e a requisicao HTTP falha sem derrubar a IDE.
+    static bool PatchHappyEyeballsDns(ModuleDefinition module)
+    {
+        var state = module.GetTypes().FirstOrDefault(t =>
+            t.Name == "<GetIpsForHost>d__5" && t.DeclaringType?.Name == "HappyEyeballsHttp");
+        var moveNext = state?.Methods.FirstOrDefault(m => m.Name == "MoveNext" && m.HasBody);
+        if (moveNext?.Body == null) { Log.Error(Tag, "Patch HappyEyeballs: <GetIpsForHost>d__5.MoveNext nao encontrado"); return false; }
+
+        var ip = module.GetTypeReferences().FirstOrDefault(t => t.FullName == "System.Net.IPAddress");
+        if (ip == null) { Log.Error(Tag, "Patch HappyEyeballs: TypeRef System.Net.IPAddress nao encontrado"); return false; }
+
+        var ins = moveNext.Body.Instructions.ToList();
+        int at = ins.FindIndex(i => i.OpCode == OpCodes.Ldstr && Equals(i.Operand, "Error in GetIpsForHost. (Error: "));
+        if (at < 0) { Log.Error(Tag, "Patch HappyEyeballs: ldstr do log de erro nao encontrado"); return false; }
+
+        // Depois do log vem: ldnull ; stloc (resultado) ; leave (para SetResult).
+        Instruction? ldnull = null;
+        for (int i = at; i + 2 < ins.Count; i++)
+        {
+            if (ins[i].OpCode != OpCodes.Ldnull) continue;
+            if (!ins[i + 1].OpCode.Code.ToString().StartsWith("Stloc", StringComparison.Ordinal)) continue;
+            if (!ins[i + 2].OpCode.Code.ToString().StartsWith("Leave", StringComparison.Ordinal)) continue;
+            ldnull = ins[i];
+            break;
+        }
+        if (ldnull == null) { Log.Error(Tag, "Patch HappyEyeballs: \"ldnull; stloc; leave\" nao encontrado"); return false; }
+
+        ldnull.OpCode = OpCodes.Ldc_I4_0;
+        ldnull.Operand = null;
+        moveNext.Body.GetILProcessor().InsertAfter(ldnull, Instruction.Create(OpCodes.Newarr, ip));
+        return true;
+    }
 
     // B1 (docs/pinvoke-audit.md 4.3): PluginLoadContext cria um
     // AssemblyDependencyResolver, que no Mono android-arm64 lanca

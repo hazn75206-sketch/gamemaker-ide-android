@@ -1,0 +1,263 @@
+name: Build APK
+
+# Manual saja: tidak pernah build otomatis dari push.
+# Actions > Build APK > Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      package_url:
+        description: "URL APK release upstream (berisi assets/bootstrap/gmide-package.zip)"
+        required: false
+        default: "https://github.com/kacerato/gamemaker-ide-android/releases/download/v2026.11.09/gmide-android-0.2.4.apk"
+      create_release:
+        description: "Buat GitHub Release + link APK langsung"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+env:
+  PAYLOAD_KEY: gmide-payload-v2026.11.09
+  NDK_VERSION: "27.1.12297006"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install .NET Android workload
+        run: dotnet workload install android
+
+      - name: Android SDK/NDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          echo "ANDROID SDK: $SDK"
+          SM="$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)"
+          test -n "$SM"
+          yes | "$SM" --licenses >/dev/null 2>&1 || true
+          "$SM" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;${NDK_VERSION}"
+          echo "AndroidNdkDirectory=$SDK/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+
+      # --- cache payload: hindari unduh 476 MB tiap build -------------------
+      - name: Restore payload (paket IDE) dari cache
+        id: payload
+        uses: actions/cache/restore@v4
+        with:
+          path: dist/gmide-package.zip
+          key: ${{ env.PAYLOAD_KEY }}
+
+      - name: Download payload (cache miss)
+        if: steps.payload.outputs.cache-hit != 'true'
+        shell: bash
+        env:
+          PACKAGE_URL: ${{ github.event.inputs.package_url }}
+        run: |
+          set -euo pipefail
+          mkdir -p .ci/apk dist
+          curl -fL --retry 5 --retry-delay 5 -o .ci/apk/release.apk "$PACKAGE_URL"
+          unzip -p .ci/apk/release.apk assets/bootstrap/gmide-package.zip > dist/gmide-package.zip
+          rm -rf .ci/apk
+          test -s dist/gmide-package.zip
+          ls -lh dist/gmide-package.zip
+
+      - name: Simpan payload ke cache
+        if: always() && steps.payload.outputs.cache-hit != 'true' && hashFiles('dist/gmide-package.zip') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: dist/gmide-package.zip
+          key: ${{ env.PAYLOAD_KEY }}
+
+      - name: Ekstrak referensi IDE (IDE.dll dll)
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf ide-refs
+          mkdir -p ide-refs
+          unzip -q dist/gmide-package.zip 'ide/*' -d ide-refs
+          test -f ide-refs/ide/IDE.dll
+          ls -lh ide-refs/ide/IDE.dll
+
+      # --- cache build incremental -----------------------------------------
+      - name: Restore NuGet cache
+        id: nuget
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('host/**/*.csproj', 'host/**/*.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore MSBuild incremental cache
+        id: msbuild
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            host/obj
+            host/bin
+          key: gmide-msbuild-${{ github.ref_name }}-${{ github.sha }}
+          restore-keys: |
+            gmide-msbuild-${{ github.ref_name }}-
+            gmide-msbuild-
+
+      - name: Restore Gradle cache
+        id: gradle
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      # --- signing ----------------------------------------------------------
+      - name: Restore keystore (signature stabil antar build)
+        id: ks
+        uses: actions/cache/restore@v4
+        with:
+          path: .ci/release.keystore
+          key: gmide-ci-keystore-v1
+
+      - name: Siapkan keystore
+        shell: bash
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          mkdir -p .ci
+          pass="${KS_PASS:-gmideci}"
+          alias="${KEY_ALIAS:-gmide}"
+          kpass="${KEY_PASS:-$pass}"
+          if [ -n "${KS_B64:-}" ]; then
+            echo "$KS_B64" | base64 -d > .ci/release.keystore
+            echo "SIGN_SOURCE=secret" >> "$GITHUB_ENV"
+          elif [ -f .ci/release.keystore ]; then
+            echo "SIGN_SOURCE=cache" >> "$GITHUB_ENV"
+          else
+            keytool -genkeypair -keystore .ci/release.keystore -alias "$alias" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$pass" -keypass "$kpass" \
+              -dname "CN=GM IDE Android, O=Personal, C=ID"
+            echo "::warning::Secret keystore tidak ada; memakai keystore CI (di-cache)."
+            echo "SIGN_SOURCE=generated" >> "$GITHUB_ENV"
+          fi
+          echo "KS_PASS=$pass" >> "$GITHUB_ENV"
+          echo "KEY_ALIAS=$alias" >> "$GITHUB_ENV"
+          echo "KEY_PASS=$kpass" >> "$GITHUB_ENV"
+
+      - name: Simpan keystore baru ke cache
+        if: always() && steps.ks.outputs.cache-hit != 'true' && env.SIGN_SOURCE == 'generated'
+        uses: actions/cache/save@v4
+        with:
+          path: .ci/release.keystore
+          key: gmide-ci-keystore-v1
+
+      # --- build ------------------------------------------------------------
+      - name: Build APK (Release)
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          APPVER=$((100 + ${{ github.run_number }}))
+          dotnet build host/GmIde.Android.csproj -c Release \
+            -p:ApplicationVersion="$APPVER" \
+            -p:ApplicationDisplayVersion="0.2.4-indo.${{ github.run_number }}" \
+            -p:AndroidDebuggable=false \
+            -p:GmInstall="$PWD/ide-refs/ide" \
+            -p:GmPackage="$PWD/dist/gmide-package.zip" \
+            -p:AndroidSdkDirectory="$SDK" \
+            -p:AndroidNdkDirectory="${AndroidNdkDirectory:-$SDK/ndk/${NDK_VERSION}}" \
+            -p:JavaSdkDirectory="$JAVA_HOME" \
+            -p:AndroidKeyStore=true \
+            -p:AndroidSigningKeyStore="$PWD/.ci/release.keystore" \
+            -p:AndroidSigningStorePass="$KS_PASS" \
+            -p:AndroidSigningKeyAlias="$KEY_ALIAS" \
+            -p:AndroidSigningKeyPass="$KEY_PASS"
+
+      - name: Save MSBuild cache
+        if: always() && steps.msbuild.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            host/obj
+            host/bin
+          key: gmide-msbuild-${{ github.ref_name }}-${{ github.sha }}
+
+      - name: Save NuGet cache
+        if: always() && steps.nuget.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('host/**/*.csproj', 'host/**/*.props') }}
+
+      # --- hasil ------------------------------------------------------------
+      - name: Kumpulkan APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          APK="$(find host/bin/Release -name '*-Signed.apk' | head -1)"
+          if [ -z "$APK" ]; then APK="$(find host/bin/Release -name '*.apk' | head -1)"; fi
+          test -n "$APK"
+          cp "$APK" out/gmide-android-indo.apk
+          sha256sum out/gmide-android-indo.apk | tee out/gmide-android-indo.apk.sha256
+          {
+            echo "## GM IDE Android — Bahasa Indonesia"
+            echo
+            echo "APK: \`gmide-android-indo.apk\`"
+            echo
+            echo '```'
+            cat out/gmide-android-indo.apk.sha256
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Release + link APK langsung
+        if: github.event.inputs.create_release != 'false'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="indo-$(date -u +%Y%m%d)-${{ github.run_number }}-${{ github.run_attempt }}"
+          mkdir -p .ci
+          cat > .ci/release-notes.md <<'EOF'
+          Build otomatis GM IDE Android dengan UI default **Bahasa Indonesia**.
+
+          - Patch crash DNS/IPv6 (SIGSEGV saat offline / hostname gagal resolve).
+          - Paket bahasa Indonesia penuh (IDE + GML Visual + splash).
+          - Cache build: payload IDE, NuGet, MSBuild, Gradle, dan keystore.
+
+          Catatan: APK ini memakai signature CI. Jika sebelumnya terpasang APK
+          developer asli, **hapus dulu** (uninstall) sebelum memasang APK ini.
+          EOF
+          gh release create "$TAG" \
+            out/gmide-android-indo.apk out/gmide-android-indo.apk.sha256 \
+            --title "GM IDE Android Indonesia — $TAG" \
+            --notes-file .ci/release-notes.md
+          URL="https://github.com/${{ github.repository }}/releases/download/$TAG/gmide-android-indo.apk"
+          {
+            echo
+            echo "**Download langsung:** $URL"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gmide-android-indo
+          path: |
+            out/gmide-android-indo.apk
+            out/gmide-android-indo.apk.sha256
+          if-no-files-found: error
+          retention-days: 14

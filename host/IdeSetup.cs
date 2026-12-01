@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Text.Json.Nodes;
 using Log = Android.Util.Log;
 using Core.CoreOS.System;
 using YoYoStudio.Core.Utils;
@@ -182,24 +183,93 @@ static class IdeSetup
         try
         {
             if (_dpiPath == null) return;
-            string dest = Path.Combine(Path.GetDirectoryName(_dpiPath)!, "Languages");
-            string src = Path.Combine(ideDir, "packages", "localisation_plugins");
-            if (!Directory.Exists(src)) { Log.Warn(Tag, "Idiomas: " + src + " nao existe"); return; }
+            string systemDir = Path.GetDirectoryName(_dpiPath)!;
+            string dest = Path.Combine(systemDir, "Languages");
             Directory.CreateDirectory(dest);
+
+            // Pacotes oficiais que vieram no payload (outros idiomas).
             int copied = 0, total = 0;
-            foreach (var csv in Directory.EnumerateFiles(src, "*.csv", SearchOption.AllDirectories))
+            string src = Path.Combine(ideDir, "packages", "localisation_plugins");
+            if (Directory.Exists(src))
             {
-                total++;
-                var target = Path.Combine(dest, Path.GetFileName(csv));
-                var fi = new FileInfo(csv);
-                var ti = new FileInfo(target);
-                if (ti.Exists && ti.Length == fi.Length) continue;
-                File.Copy(csv, target, true);
-                copied++;
+                foreach (var csv in Directory.EnumerateFiles(src, "*.csv", SearchOption.AllDirectories))
+                {
+                    total++;
+                    var target = Path.Combine(dest, Path.GetFileName(csv));
+                    var fi = new FileInfo(csv);
+                    var ti = new FileInfo(target);
+                    if (ti.Exists && ti.Length == fi.Length) continue;
+                    File.Copy(csv, target, true);
+                    copied++;
+                }
             }
-            Log.Info(Tag, $"Idiomas: {total} arquivos em {dest} ({copied} copiados agora)");
+            else Log.Warn(Tag, "Idiomas: " + src + " nao existe");
+
+            // Pacote Indonesia embutido no APK (host/languages). Regrava sempre: e pequeno.
+            int indo = InstallBundledLanguage(dest);
+
+            // Default Indonesia. A IDE le os prefs de "${system_directory}" literal
+            // (PreferencesManager.ClearAndLoadDefaults nao expande a macro), entao gravamos
+            // tambem em <ideDir>/${system_directory}/ (relativo ao CWD = ideDir).
+            EnsureDefaultLanguage(systemDir, ideDir);
+
+            Log.Info(Tag, $"Idiomas: {total} oficiais + {indo} indonesio(s) em {dest} ({copied} copiados agora)");
         }
         catch (Exception e) { Log.Warn(Tag, "Idiomas: " + e.Message); }
+    }
+
+    static readonly string[] BundledLanguages =
+        { "indonesian.csv", "indonesian_dnd.csv", "indonesian_startup.csv" };
+
+    static int InstallBundledLanguage(string dest)
+    {
+        int n = 0;
+        foreach (var name in BundledLanguages)
+        {
+            try
+            {
+                using var asset = MainApplication.Instance.Assets!.Open("languages/" + name);
+                using var file = File.Create(Path.Combine(dest, name));
+                asset.CopyTo(file);
+                n++;
+            }
+            catch (Exception e) { Log.Warn(Tag, $"Idioma embutido {name}: {e.Message}"); }
+        }
+        return n;
+    }
+
+    static void EnsureDefaultLanguage(string systemDir, string ideDir)
+    {
+        const string Key = "machine.General Settings.Language";
+        const string Value = "Indonesian / Bahasa Indonesia";
+
+        // LinuxGetUserLanguage (OSCore.dll) le LANGUAGE; usado ao criar prefs de usuario novo.
+        try { Environment.SetEnvironmentVariable("LANGUAGE", "id_ID"); }
+        catch (Exception e) { Log.Warn(Tag, "LANGUAGE: " + e.Message); }
+
+        foreach (var dir in new[] { Path.Combine(ideDir, "${system_directory}"), systemDir })
+        {
+            try
+            {
+                Directory.CreateDirectory(dir);
+                string path = Path.Combine(dir, "machine_settings.json");
+                JsonObject obj;
+                bool bad = false;
+                if (File.Exists(path))
+                {
+                    try { obj = JsonNode.Parse(File.ReadAllText(path)) as JsonObject ?? new JsonObject(); }
+                    catch { obj = new JsonObject(); bad = true; }
+                }
+                else obj = new JsonObject();
+                if (bad) { Log.Warn(Tag, "machine_settings.json invalido, mantido: " + path); continue; }
+
+                string? current = obj[Key] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
+                if (string.IsNullOrWhiteSpace(current)) obj[Key] = Value;
+                File.WriteAllText(path, obj.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+                Log.Info(Tag, $"Idioma padrao em {path}: {(string.IsNullOrWhiteSpace(current) ? Value : current)}");
+            }
+            catch (Exception e) { Log.Warn(Tag, $"machine_settings.json em {dir}: {e.Message}"); }
+        }
     }
 
     // Escala automatica. Area util = janela do app (sem a faixa do recorte) menos a barra de
