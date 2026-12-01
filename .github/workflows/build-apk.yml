@@ -35,7 +35,12 @@ jobs:
           dotnet-version: "8.0.x"
 
       - name: Install .NET Android workload
-        run: dotnet workload install android
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet --version
+          dotnet --list-sdks
+          dotnet workload install android
 
       - name: Android SDK/NDK
         shell: bash
@@ -174,6 +179,8 @@ jobs:
           dotnet build host/GmIde.Android.csproj -c Release \
             -p:ApplicationVersion="$APPVER" \
             -p:ApplicationDisplayVersion="0.2.4-indo.${{ github.run_number }}" \
+            -p:CheckEolTargetFramework=false \
+            -p:CheckEolWorkloads=false \
             -p:AndroidDebuggable=false \
             -p:GmInstall="$PWD/ide-refs/ide" \
             -p:GmPackage="$PWD/dist/gmide-package.zip" \
