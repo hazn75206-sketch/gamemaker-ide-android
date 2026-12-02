@@ -136,7 +136,7 @@ public static class Launcher
             catch (Exception e) { Log.Warn(Tag, $"Pre-carga de {Path.GetFileName(dll)}: {e.Message}"); }
         }
         MonoHacks.SetEntryAssembly(ideAsm);
-        Log.Info(Tag, "Entry assembly: " + Assembly.GetEntryAssembly()?.Location);
+        Log.Info(Tag, "Entry assembly: " + (Assembly.GetEntryAssembly()?.FullName ?? "(null)") + " | base: " + AppContext.BaseDirectory);
 
         return BootIde();
     }

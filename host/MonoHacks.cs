@@ -42,7 +42,7 @@ static class MonoHacks
         }
 
         var e = Assembly.GetEntryAssembly();
-        Log.Info(Tag, $"GetEntryAssembly() = {(e == null ? "null" : e.FullName + " @ " + e.Location)}");
+        Log.Info(Tag, $"GetEntryAssembly() = {(e == null ? "null" : e.FullName + " @ " + AppContext.BaseDirectory)}");
         if (e == null)
         {
             var names = string.Join(", ", typeof(Assembly).GetFields(BindingFlags.Static | BindingFlags.NonPublic)

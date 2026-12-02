@@ -552,7 +552,11 @@ static class IdeSetup
     {
         try
         {
-            var dumps = Path.Combine(MacroExpansion.Expand("${system_directory}"), "Dumps");
+            // MacroExpansion.Expand ainda devolve "system_directory" literal neste ponto
+            // do boot (as macros so sao preenchidas na primeira entrada da IDE). Usa o
+            // diretorio real que ApplyDpi/InstallLanguages ja resolveram.
+            string? dir = _dpiPath != null ? Path.GetDirectoryName(_dpiPath) : null;
+            var dumps = Path.Combine(dir ?? MacroExpansion.Expand("${system_directory}"), "Dumps");
             Directory.CreateDirectory(dumps);
             var f = typeof(YoYoStudio.Utils.CrashReporter).GetField("m_dumpDirectory", BindingFlags.NonPublic | BindingFlags.Static);
             if (f == null) Log.Warn(Tag, "CrashReporter.m_dumpDirectory nao existe nesta versao");
@@ -712,7 +716,7 @@ static class IdeSetup
         }
     }
 
-    static void OnFocusChange(GUIBase activeGadget, GUIBase activeWindow)
+    static void OnFocusChange(GUIBase? activeGadget, GUIBase? activeWindow)
     {
         try
         {
@@ -729,14 +733,14 @@ static class IdeSetup
             _pendingText = null;
             // Alguns campos recebem o foco no mouseup, depois do nosso observador: se o foco chegou logo
             // depois de um toque dentro do campo, e um toque do usuario -> abre o teclado na hora.
-            if (isText && activeGadget != null && Environment.TickCount64 - _lastUpTicks <= 600 &&
+            if (isText && activeGadget is not null && Environment.TickCount64 - _lastUpTicks <= 600 &&
                 Inside(activeGadget, _lastUpX, _lastUpY))
             {
                 Log.Info(Tag, $"Foco por toque no campo ({chain}): abrindo o teclado");
                 OpenOrCloseForFocus(activeGadget, true, chain);
                 return;
             }
-            if (isText && !KeyboardAlreadyUp() && !HasHardwareKeyboard())
+            if (isText && activeGadget is not null && !KeyboardAlreadyUp() && !HasHardwareKeyboard())
             {
                 // Foco automatico (busca do New, seletor de sprite, nome de asset recem-criado): nao abre o
                 // teclado virtual, que cobre metade da tela. Abre quando o usuario tocar dentro do campo
@@ -751,7 +755,7 @@ static class IdeSetup
                               $"{Environment.TickCount64 - _lastUpTicks} ms]");
                 return;
             }
-            OpenOrCloseForFocus(activeGadget, isText, chain);
+            if (activeGadget is not null) OpenOrCloseForFocus(activeGadget, isText, chain);
         }
         catch (Exception e)
         {

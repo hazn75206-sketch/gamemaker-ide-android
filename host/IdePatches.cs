@@ -24,6 +24,10 @@ static partial class IdePatches
         TryPatch(ideDir, "OSCore.dll", "file-explorer-v1", PatchFileExplorer);
         // Utils.dll: crash nativo (SIGSEGV) na checagem de rede quando o DNS falha.
         TryPatch(ideDir, "Utils.dll", "happy-eyeballs-empty-ips-v1", PatchHappyEyeballsDns);
+        // gmpm/gmpm.dll: sem Node o GMPM responde null; o binding chama .Values sem
+        // checar null e derruba a IDE na inicializacao (StartScreen/PackageManagerUI).
+        TryPatch(ideDir, Path.Combine("gmpm", "gmpm.dll"), "gmpm-empty-available-packages-v1",
+            PatchGmpmEmptyAvailablePackages);
         TryPatch(ideDir, "Audio.dll", "ffmpeg-path-v1", PatchAudioFfmpeg);
         TryPatch(ideDir, "CodeDiagnostics.dll", "feather-dock-v1", PatchFeatherDock);
         TryPatch(ideDir, "SettingsEditor.dll", "gameoptions-floating-v2", PatchGameOptionsFloating);
@@ -69,6 +73,49 @@ static partial class IdePatches
         ldnull.OpCode = OpCodes.Ldc_I4_0;
         ldnull.Operand = null;
         moveNext.Body.GetILProcessor().InsertAfter(ldnull, Instruction.Create(OpCodes.Newarr, ip));
+        return true;
+    }
+
+    // gmpm.Program.GetAvailablePackages (state machine <GetAvailablePackages>d__68) devolve
+    // null quando currentClient == null (GMPM precisa do Node, que nao roda no Android).
+    // GmpmBindings.<GetAvailablePackages>d__5 faz GetResult().get_Values sem checar null,
+    // o que vira SIGSEGV fault addr 0x0 no .NET TP Worker durante StartScreen/PackageManagerUI
+    // ("No client set for GMPM..." logo antes). Trocamos o null por um Dictionary<string,string>
+    // vazio: .Values fica vazio, FromJson nao roda e a IDE continua.
+    static bool PatchGmpmEmptyAvailablePackages(ModuleDefinition module)
+    {
+        var state = module.GetTypes().FirstOrDefault(t =>
+            t.Name == "<GetAvailablePackages>d__68" && t.DeclaringType?.Name == "Program");
+        var moveNext = state?.Methods.FirstOrDefault(m => m.Name == "MoveNext" && m.HasBody);
+        if (moveNext?.Body == null) { Log.Error(Tag, "Patch GMPM packages: <GetAvailablePackages>d__68.MoveNext nao encontrado"); return false; }
+
+        var ins = moveNext.Body.Instructions.ToList();
+        int at = ins.FindIndex(i => i.OpCode == OpCodes.Ldstr &&
+            Equals(i.Operand, "No client set for GMPM. Make sure gmpm is initialised with a backend"));
+        if (at < 0) { Log.Error(Tag, "Patch GMPM packages: ldstr do aviso nao encontrado"); return false; }
+
+        // Depois do log vem: ldnull ; stloc (resultado) ; leave (para SetResult).
+        Instruction? ldnull = null;
+        for (int i = at; i + 2 < ins.Count; i++)
+        {
+            if (ins[i].OpCode != OpCodes.Ldnull) continue;
+            if (!ins[i + 1].OpCode.Code.ToString().StartsWith("Stloc", StringComparison.Ordinal)) continue;
+            if (!ins[i + 2].OpCode.Code.ToString().StartsWith("Leave", StringComparison.Ordinal)) continue;
+            ldnull = ins[i];
+            break;
+        }
+        if (ldnull == null) { Log.Error(Tag, "Patch GMPM packages: \"ldnull; stloc; leave\" nao encontrado"); return false; }
+
+        var dictRef = module.GetTypeReferences().FirstOrDefault(t => t.FullName == "System.Collections.Generic.Dictionary`2");
+        if (dictRef == null) { Log.Error(Tag, "Patch GMPM packages: TypeRef Dictionary`2 nao encontrado"); return false; }
+
+        var dictType = new GenericInstanceType(dictRef);
+        dictType.GenericArguments.Add(module.TypeSystem.String);
+        dictType.GenericArguments.Add(module.TypeSystem.String);
+        var ctor = new MethodReference(".ctor", module.TypeSystem.Void, dictType) { HasThis = true };
+
+        ldnull.OpCode = OpCodes.Newobj;
+        ldnull.Operand = ctor;
         return true;
     }
 
@@ -215,6 +262,8 @@ static partial class IdePatches
 
             var resolver = new DefaultAssemblyResolver();
             resolver.AddSearchDirectory(ideDir);
+            var dllDir = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(dllDir)) resolver.AddSearchDirectory(dllDir);
             using (var asm = AssemblyDefinition.ReadAssembly(original,
                        new ReaderParameters { AssemblyResolver = resolver, ReadingMode = ReadingMode.Immediate }))
             {

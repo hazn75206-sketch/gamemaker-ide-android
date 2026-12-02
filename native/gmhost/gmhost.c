@@ -47,6 +47,19 @@ static const int k_signals[] = { SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT };
 static struct sigaction g_prev[NSIG_HANDLED];
 static volatile int g_in_handler = 0;
 
+typedef char *(*pmip_fn)(void *ip);
+static pmip_fn g_pmip = NULL;
+
+// Resolvido no boot (fora do handler): dlopen nao e async-signal-safe.
+static void resolve_mono_pmip(void)
+{
+    // O monodroid carrega libmonosgen com RTLD_LOCAL; RTLD_DEFAULT nao enxerga.
+    void *handle = dlopen("libmonosgen-2.0.so", RTLD_NOW | RTLD_NOLOAD);
+    if (!handle) handle = dlopen("libmonosgen-2.0.so", RTLD_NOW);
+    if (handle) g_pmip = (pmip_fn)dlsym(handle, "mono_pmip");
+    if (!g_pmip) g_pmip = (pmip_fn)dlsym(RTLD_DEFAULT, "mono_pmip");
+}
+
 static void log_addr(const char *label, int idx, uintptr_t pc)
 {
     Dl_info info;
@@ -63,10 +76,7 @@ static void log_addr(const char *label, int idx, uintptr_t pc)
                                 label, idx, (unsigned long)pc, lib, (unsigned long)off);
     } else {
         // Codigo do JIT do Mono: pergunta o nome do metodo gerenciado.
-        typedef char *(*pmip_fn)(void *ip);
-        static pmip_fn pmip = NULL;
-        if (!pmip) pmip = (pmip_fn)dlsym(RTLD_DEFAULT, "mono_pmip");
-        char *name = (pc && pmip) ? pmip((void *)pc) : NULL;
+        char *name = (pc && g_pmip) ? g_pmip((void *)pc) : NULL;
         if (name) {
             __android_log_print(ANDROID_LOG_FATAL, CTAG, "%s #%02d pc %016lx  [gerenciado] %s",
                                 label, idx, (unsigned long)pc, name);
@@ -145,6 +155,7 @@ static void crash_handler(int sig, siginfo_t *si, void *uc_void)
 
 API int gmhost_install_crash_logger(void)
 {
+    resolve_mono_pmip();
     struct sigaction sa;
     memset(&sa, 0, sizeof(sa));
     sa.sa_sigaction = crash_handler;

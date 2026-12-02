@@ -95,7 +95,10 @@ static class NativeResolver
         if (asm == typeof(NativeResolver).Assembly) return true;
         if (asm.IsDynamic) return false;
         string loc;
+        // Assembly.Location pode estar indisponivel em bundles single-file.
+#pragma warning disable IL3000
         try { loc = asm.Location; } catch { return false; }
+#pragma warning restore IL3000
         return !string.IsNullOrEmpty(loc) &&
                Path.GetFullPath(loc).StartsWith(_ideDir, StringComparison.OrdinalIgnoreCase);
     }
